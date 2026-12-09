@@ -18,9 +18,7 @@ def sweep(s, T, rng):
 
 const note = String.raw`Simulation of the $(2+1)\text{d}$ Ising model in equilibrium with a line defect inserted. A spin configuration $\phi$ is drawn according to
 $p(\phi) \propto e^{-\beta E(\phi)}$. 
-The energy functional is is $H = -J\sum_{\langle i,j\rangle} \phi_i \phi_j - h \sum_{i \in \gamma} \phi_i$ where $\gamma$ is the defect curve. 
-Notice that the curve is visible at high temperature, but disappears at low temperature.
-The metropolis algorithm is used because actually computing the partition function is impractical. We therefore trace a stochastic curve in configuration space using $e^{-\beta E}$, leading to the somewhat smooth evolution you see displayed.`;
+The energy functional is $H = -J\sum_{\langle i,j\rangle} \phi_i \phi_j - h \sum_{i \in \gamma} \phi_i$ where $\gamma$ is the defect curve. Notice that the curve is visible at high temperature, but disappears at low temperature. This is related to $\langle \phi_i \rangle$ developing a positional dependence on whether $i \in \gamma$ or not, with strength controlled by $\beta$. The simulation evolves by stochastically exploring configuration space.`
 ---
 <Base title="Programs" description="Small physics simulations that run in your browser.">
   <h1 class="page-title fx">Simulations</h1>
