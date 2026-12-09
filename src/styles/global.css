@@ -323,3 +323,8 @@ footer.foot { margin-top: 6rem; font-family: var(--sans); font-size: 0.9rem; col
 @media (prefers-reduced-motion: reduce) {
   #field { transition: none; }
 }
+
+/* Wider text column for posts */
+.article.narrow { max-width: 100ch; }
+.article p,
+.prose ul, .prose ol, .prose blockquote, .note { max-width: none; }

@@ -12,7 +12,7 @@ export const site = {
   description: 'Theoretical physicist. Research, writing, videos and simulations.',
 
   tagline: 'Finding new structures in Quantum Field Theory',
-
+  
   // One entry per paragraph.
   bio: [
     'I’m a PhD researcher in theoretical physics at Queen Mary, University of London. My research is about studying the effects of membranes in spacetime on quantum fields. In particular, I use generalised symmetries (topological membranes) to prove theorems about strongly interacting quantum systems in warped spacetimes.',
