@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import FieldBackground from '../components/FieldBackground.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title}, ${site.name}` : site.title;
+
+const path = Astro.url.pathname;
+const isHome = path === '/' || path === '';
+const nav = [
+  { href: '/writing/', label: 'Discussions' },
+  { href: '/videos/', label: 'Videos' },
+  { href: '/programs/', label: 'Simulations' },
+];
+const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Apply the saved theme before the page paints, to avoid a flash -->
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body data-page={isHome ? 'home' : 'inner'}>
+    <FieldBackground />
+
+    <header id="top">
+      <a class="brand" href="/">{site.name}</a>
+      <nav aria-label="Main">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+        ))}
+        <button id="theme" type="button" aria-label="Switch between light and dark theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <slot />
+      <footer class="foot fx">{site.footer}</footer>
+    </main>
+
+    <script>
+      import { initThemeToggle } from '../scripts/theme.js';
+      import { initFade } from '../scripts/fade.js';
+      initThemeToggle();
+      initFade();
+    </script>
+  </body>
+</html>

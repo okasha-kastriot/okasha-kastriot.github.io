@@ -1,16 +1,65 @@
 ---
----
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { withMath } from '../lib/math';
+import { getPosts, formatDate } from '../lib/posts';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const posts = (await getPosts()).slice(0, 3);
+const isExternal = (href: string) => href.startsWith('http');
+---
+<Base>
+  <div class="hero">
+    <div>
+      <h1 class="name fx">{site.name}</h1>
+      <p class="lede fx">{site.tagline}</p>
+      {site.bio.map((para) => <p class="fx">{para}</p>)}
+    </div>
+    {site.photo ? (
+      <img class="portrait fx" src={site.photo} alt={site.name} />
+    ) : (
+      <svg class="portrait fx" viewBox="0 0 260 325" role="img" aria-label="Placeholder for a portrait photo">
+        <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45">
+          <circle cx="95" cy="150" r="5" fill="currentColor" />
+          <circle cx="170" cy="175" r="5" />
+          <path d="M95 150 C 120 105, 150 110, 170 175" />
+          <path d="M95 150 C 110 80, 175 90, 170 175" />
+          <path d="M95 150 C 100 215, 150 235, 170 175" />
+          <path d="M95 150 C 75 230, 175 260, 170 175" />
+        </g>
+        <text x="130" y="300" text-anchor="middle" font-family="Hanken Grotesk, Arial, sans-serif" font-size="14" fill="currentColor">Your photo here</text>
+      </svg>
+    )}
+  </div>
+
+  <h2 class="fx">Links</h2>
+  <ul class="links">
+    {site.links.map((l) => (
+      <li class="fx">
+        <span class="label">{l.label}</span>
+        <a href={l.href} target={isExternal(l.href) ? '_blank' : undefined} rel={isExternal(l.href) ? 'noopener' : undefined}>{l.text}</a>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="fx">My paper</h2>
+  <div class="paper">
+    <h3 class="fx">{site.paper.title}</h3>
+    <p class="meta fx">{site.paper.byline}</p>
+    {site.paper.abstract.map((p) => <p class="fx" set:html={withMath(p)} />)}
+  </div>
+
+  {posts.length > 0 && (
+    <>
+      <h2 class="fx">Writing</h2>
+      <ul class="posts">
+        {posts.map((post) => (
+          <li class="fx">
+            <p class="date">{formatDate(post.data.date)}</p>
+            <h3><a href={`/writing/${post.id}/`}>{post.data.title}</a></h3>
+            <p>{post.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>

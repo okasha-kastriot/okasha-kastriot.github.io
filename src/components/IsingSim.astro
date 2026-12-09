@@ -1,0 +1,141 @@
+---
+// Metropolis Monte Carlo simulation of the 2D Ising model, running live in the browser.
+---
+<div class="sim fx">
+  <canvas id="ising" aria-label="Ising model spin lattice, live simulation" role="img"></canvas>
+  <div class="controls">
+    <label for="temp">Temperature <span id="tlabel">2.60</span></label>
+    <input id="temp" type="range" min="1" max="4" step="0.01" value="2.6" />
+    <p class="hint">
+      In units of J/k<sub>B</sub>. The critical temperature is about 2.269: below it the lattice orders, above it the spins disorder.
+    </p>
+    <dl class="readouts">
+      <dt>Magnetization |m|</dt><dd id="rm">0.000</dd>
+      <dt>Energy per spin</dt><dd id="re">0.000</dd>
+    </dl>
+    <div class="btns">
+      <button type="button" id="pause">Pause</button>
+      <button type="button" id="random">Randomize</button>
+      <button type="button" id="allup">All up</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { getColors, onThemeChange } from '../scripts/theme.js';
+
+  const N = 96;
+  const spins = new Int8Array(N * N);
+  let T = 2.6;
+  let running = true;
+  let colors = getColors();
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const icv = document.getElementById('ising') as HTMLCanvasElement;
+  icv.width = N;
+  icv.height = N;
+  const ictx = icv.getContext('2d') as CanvasRenderingContext2D;
+  const img = ictx.createImageData(N, N);
+  const rm = document.getElementById('rm') as HTMLElement;
+  const re = document.getElementById('re') as HTMLElement;
+  const tlabel = document.getElementById('tlabel') as HTMLElement;
+
+  function randomize() {
+    for (let i = 0; i < spins.length; i++) spins[i] = Math.random() < 0.5 ? 1 : -1;
+  }
+
+  let h = -500.0;       // field strength on the ring
+  let ringR = 30;    // ring radius in lattice units
+  const field = new Float32Array(N * N);   // 1 on ring sites, 0 elsewhere
+
+  function buildRing() {
+    const c = (N - 1) / 2;                 // centre of the square
+    for (let y = 0; y < N; y++) {
+     for (let x = 0; x < N; x++) {
+       const d = Math.hypot(x - c, y - c);
+       field[y * N + x] = Math.abs(d - ringR) <= 0.5 ? 1 : 0;   // "rough" radius: sites within half a lattice spacing
+     }
+  }
+}
+
+  // One Monte Carlo sweep: N*N attempted single-spin flips (J = 1, k_B = 1).
+  function sweep() {
+  const total = N * N;
+  for (let k = 0; k < total; k++) {
+    const idx = (Math.random() * total) | 0;
+    const x = idx % N, y = (idx / N) | 0;
+    const up = ((y + N - 1) % N) * N + x;
+    const dn = ((y + 1) % N) * N + x;
+    const lf = y * N + ((x + N - 1) % N);
+    const rt = y * N + ((x + 1) % N);
+    const s = spins[idx];
+    const dE = 2 * s * (spins[up] + spins[dn] + spins[lf] + spins[rt] + h * field[idx]);   // sign of h here
+    if (dE <= 0 || Math.random() < Math.exp(-dE / T)) spins[idx] = -s;
+  }
+}
+
+
+  function drawIsing() {
+    const d = img.data;
+    for (let i = 0; i < spins.length; i++) {
+      const c = spins[i] > 0 ? colors.accent : colors.soft;
+      const o = i * 4;
+      d[o] = c[0];
+      d[o + 1] = c[1];
+      d[o + 2] = c[2];
+      d[o + 3] = 255;
+    }
+    ictx.putImageData(img, 0, 0);
+  }
+
+  
+  function stats() {
+    let sum = 0, e = 0;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const s = spins[y * N + x];
+        sum += s;
+        e -= s * (spins[y * N + ((x + 1) % N)] + spins[((y + 1) % N) * N + x]);
+        e -= h * field[y * N + x] * s;                    // sign of h here
+  }
+}
+const n2 = N * N;
+rm.textContent = (Math.abs(sum) / n2).toFixed(3);
+re.textContent = (e / n2).toFixed(3);
+  }
+
+  let tick = 0;
+  function loop() {
+    if (running) {
+      sweep();
+      if (!reduceMotion) sweep();
+      drawIsing();
+      tick++;
+      if (tick % 6 === 0) stats();
+    }
+    window.requestAnimationFrame(loop);
+  }
+
+  onThemeChange(() => { colors = getColors(); drawIsing(); });
+
+  (document.getElementById('temp') as HTMLInputElement).addEventListener('input', (e) => {
+    T = parseFloat((e.target as HTMLInputElement).value);
+    tlabel.textContent = T.toFixed(2);
+  });
+  (document.getElementById('pause') as HTMLButtonElement).addEventListener('click', (e) => {
+    running = !running;
+    (e.target as HTMLButtonElement).textContent = running ? 'Pause' : 'Run';
+  });
+  (document.getElementById('random') as HTMLButtonElement).addEventListener('click', () => {
+    randomize(); drawIsing(); stats();
+  });
+  (document.getElementById('allup') as HTMLButtonElement).addEventListener('click', () => {
+    spins.fill(1); drawIsing(); stats();
+  });
+
+  buildRing();
+  randomize();
+  drawIsing();
+  stats();
+  window.requestAnimationFrame(loop);
+</script>

@@ -1,0 +1,6 @@
+in cmd run
+- cd /d D:\PhD\okasha-site
+then run
+- npm run dev
+then in chrome visit
+- http://localhost:4321

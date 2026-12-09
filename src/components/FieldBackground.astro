@@ -1,0 +1,163 @@
+---
+// Slowly drifting electric charges with their field lines, drawn on a canvas behind the page.
+---
+<canvas id="field" aria-hidden="true"></canvas>
+
+<script>
+  import { getColors, onThemeChange } from '../scripts/theme.js';
+
+  const cv = document.getElementById('field') as HTMLCanvasElement;
+  const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, dpr = 1;
+  let accent = getColors().accent;
+  onThemeChange(() => { accent = getColors().accent; });
+
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // Four charges (two positive, two negative) moving on slow Lissajous paths.
+  const charges = [
+    { q: 1,  ax: 0.30, ay: 0.22, fx: 0.21, fy: 0.29, px: 0.0, py: 1.3 },
+    { q: -1, ax: 0.28, ay: 0.24, fx: 0.17, fy: 0.25, px: 2.1, py: 0.4 },
+    { q: 1,  ax: 0.26, ay: 0.20, fx: 0.15, fy: 0.23, px: 4.0, py: 2.6 },
+    { q: -1, ax: 0.32, ay: 0.18, fx: 0.19, fy: 0.27, px: 5.3, py: 4.1 },
+  ];
+  const cpos = charges.map(() => ({ x: 0, y: 0 }));
+
+  // Keep the charges' motion continuous when you move between pages.
+  let t0 = Date.now();
+  try {
+    const saved = sessionStorage.getItem('fieldT0');
+    if (saved) t0 = parseInt(saved, 10);
+    else sessionStorage.setItem('fieldT0', String(t0));
+  } catch (e) {}
+
+  function placeCharges(t: number) {
+    charges.forEach((c, i) => {
+      cpos[i].x = W * (0.5 + c.ax * Math.sin(c.fx * t + c.px));
+      cpos[i].y = H * (0.5 + c.ay * Math.cos(c.fy * t + c.py));
+    });
+  }
+
+  type P = { x: number; y: number; px: number; py: number; life: number };
+  let particles: P[] = [];
+
+  function spawn(p: P) {
+    let idx = 0;
+    do { idx = (Math.random() * charges.length) | 0; } while (charges[idx].q < 0);
+    const a = Math.random() * Math.PI * 2;
+    p.x = cpos[idx].x + Math.cos(a) * 8;
+    p.y = cpos[idx].y + Math.sin(a) * 8;
+    p.px = p.x;
+    p.py = p.y;
+    p.life = 500 + Math.random() * 500;
+  }
+
+  function initParticles() {
+    const n = Math.max(180, Math.min(520, Math.round((W * H) / 2600)));
+    particles = [];
+    for (let i = 0; i < n; i++) {
+      const p: P = { x: 0, y: 0, px: 0, py: 0, life: 0 };
+      spawn(p);
+      p.life = Math.random() * p.life;
+      particles.push(p);
+    }
+  }
+
+  function step(substeps: number, speed: number) {
+    for (const p of particles) {
+      p.px = p.x;
+      p.py = p.y;
+      for (let s = 0; s < substeps; s++) {
+        let ex = 0, ey = 0;
+        for (let k = 0; k < charges.length; k++) {
+          const dx = p.x - cpos[k].x;
+          const dy = p.y - cpos[k].y;
+          const d2 = dx * dx + dy * dy + 25;
+          const inv = charges[k].q / (d2 * Math.sqrt(d2));
+          ex += dx * inv;
+          ey += dy * inv;
+        }
+        const m = Math.sqrt(ex * ex + ey * ey) || 1;
+        p.x += (ex / m) * speed;
+        p.y += (ey / m) * speed;
+      }
+      p.life -= 1;
+      let dead = p.life <= 0 || p.x < -60 || p.x > W + 60 || p.y < -60 || p.y > H + 60;
+      if (!dead) {
+        for (let n = 0; n < charges.length; n++) {
+          if (charges[n].q < 0) {
+            const ddx = p.x - cpos[n].x;
+            const ddy = p.y - cpos[n].y;
+            if (ddx * ddx + ddy * ddy < 81) { dead = true; break; }
+          }
+        }
+      }
+      if (dead) spawn(p);
+    }
+  }
+
+  function draw(fade: boolean) {
+    if (fade) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.035)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = `rgba(${accent[0]},${accent[1]},${accent[2]},0.9)`;
+    ctx.lineWidth = 1.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const p of particles) {
+      if (Math.abs(p.x - p.px) > 20 || Math.abs(p.y - p.py) > 20) continue;
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+
+  function frame() {
+    placeCharges((Date.now() - t0) / 1000);
+    step(2, 1.2);
+    draw(true);
+    window.requestAnimationFrame(frame);
+  }
+
+  function staticPicture() {
+    placeCharges((Date.now() - t0) / 1000);
+    for (let i = 0; i < 400; i++) { step(2, 1.2); draw(false); }
+  }
+
+  function start() {
+    sizeCanvas();
+    placeCharges((Date.now() - t0) / 1000);
+    initParticles();
+    if (reduceMotion) staticPicture();
+    else window.requestAnimationFrame(frame);
+  }
+
+  let lastW = window.innerWidth;
+  let lastH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // Ignore small height changes (mobile address bar) so the picture is not wiped.
+    if (w !== lastW || Math.abs(h - lastH) > 200) {
+      lastW = w;
+      lastH = h;
+      sizeCanvas();
+      initParticles();
+      if (reduceMotion) staticPicture();
+    }
+  });
+
+  start();
+</script>

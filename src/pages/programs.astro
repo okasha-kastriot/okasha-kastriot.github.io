@@ -1,0 +1,33 @@
+---
+import { Code } from 'astro:components';
+import Base from '../layouts/Base.astro';
+import IsingSim from '../components/IsingSim.astro';
+import { withMath } from '../lib/math';
+
+const pythonSource = `import numpy as np
+
+def sweep(s, T, rng):
+    N = s.shape[0]
+    for _ in range(N * N):
+        i, j = rng.integers(N, size=2)
+        nn = (s[(i + 1) % N, j] + s[(i - 1) % N, j]
+              + s[i, (j + 1) % N] + s[i, (j - 1) % N])
+        dE = 2 * s[i, j] * nn
+        if dE <= 0 or rng.random() < np.exp(-dE / T):
+            s[i, j] *= -1`;
+
+const note = String.raw`Simulation of the $(2+1)\text{d}$ Ising model in equilibrium with a line defect inserted. A spin configuration $\phi$ is drawn according to
+$p(\phi) \propto e^{-\beta E(\phi)}$. 
+The energy functional is is $H = -J\sum_{\langle i,j\rangle} \phi_i \phi_j - h \sum_{i \in \gamma} \phi_i$ where $\gamma$ is the defect curve. 
+Notice that the curve is visible at high temperature, but disappears at low temperature.
+The metropolis algorithm is used because actually computing the partition function is impractical. We therefore trace a stochastic curve in configuration space using $e^{-\beta E}$, leading to the somewhat smooth evolution you see displayed.`;
+---
+<Base title="Programs" description="Small physics simulations that run in your browser.">
+  <h1 class="page-title fx">Simulations</h1>
+  <p class="intro fx">Small interactive programs to play with that explore cute physics systems or mathematical structures.</p>
+
+  <IsingSim />
+
+  <h2 class="fx">The Python version</h2>
+  <p class="fx" style="max-width: 90ch" set:html={withMath(note)} />
+</Base>

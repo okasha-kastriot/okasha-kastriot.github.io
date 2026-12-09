@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { withMath } from '../lib/math'; 
+---
+<Base title="Videos" description="Talks, lectures and short explainers.">
+  <h1 class="page-title fx">Videos</h1>
+  <p class="intro fx">Talks and lectures about my research.</p>
+  <div class="grid">
+    {site.videos.map((v) => (
+      <figure class="video fx">
+        <div class="thumb">
+          {v.youtube ? (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${v.youtube}`}
+              title={v.title}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          ) : (
+            <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Video placeholder">
+              <circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M23 18l15 10-15 10z" fill="currentColor" />
+            </svg>
+          )}
+        </div>
+        <figcaption><strong set:html={withMath(v.title)} /><span set:html={withMath(v.note)} /></figcaption>
+      </figure>
+    ))}
+  </div>
+</Base>
