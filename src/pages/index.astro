@@ -41,9 +41,9 @@ const isExternal = (href: string) => href.startsWith('http');
     ))}
   </ul>
 
-  <h2 class="fx">My paper</h2>
+  <h2 class="fx">Papers</h2>
   <div class="paper">
-    <h3 class="fx">{site.paper.title}</h3>
+    <h3 class="fx"><a href={site.paper.url} target="_blank" rel="noopener">{site.paper.title}</a></h3>
     <p class="meta fx">{site.paper.byline}</p>
     {site.paper.abstract.map((p) => <p class="fx" set:html={withMath(p)} />)}
   </div>

@@ -16,16 +16,15 @@ def sweep(s, T, rng):
         if dE <= 0 or rng.random() < np.exp(-dE / T):
             s[i, j] *= -1`;
 
-const note = String.raw`Simulation of the $(2+1)\text{d}$ Ising model in equilibrium with a line defect inserted. A spin configuration $\phi$ is drawn according to
+const note = String.raw`This is a simulation of the $(2+1)\text{d}$ Ising model in equilibrium with a line defect inserted. A spin configuration $\phi$ is drawn according to
 $p(\phi) \propto e^{-\beta E(\phi)}$. 
 The energy functional is $H = -J\sum_{\langle i,j\rangle} \phi_i \phi_j - h \sum_{i \in \gamma} \phi_i$ where $\gamma$ is the defect curve. Notice that the curve is visible at high temperature, but disappears at low temperature. This is related to $\langle \phi_i \rangle$ developing a positional dependence on whether $i \in \gamma$ or not, with strength controlled by $\beta$. The simulation evolves by stochastically exploring configuration space.`
 ---
 <Base title="Programs" description="Small physics simulations that run in your browser.">
   <h1 class="page-title fx">Simulations</h1>
   <p class="intro fx">Small interactive programs to play with that explore cute physics systems or mathematical structures.</p>
-
+  <h2 class="fx">The Ising model with a defect</h2>
   <IsingSim />
-
-  <h2 class="fx">The Python version</h2>
-  <p class="fx" style="max-width: 90ch" set:html={withMath(note)} />
+  <p class="fx" style="max-width: 110ch; margin-top: 2rem" set:html={withMath(note)} />
+  <!-- Simulation 2 will go here: heading, component, explanation -->
 </Base>

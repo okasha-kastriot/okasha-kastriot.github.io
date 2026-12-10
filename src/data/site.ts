@@ -15,7 +15,7 @@ export const site = {
   
   // One entry per paragraph.
   bio: [
-    'I’m a PhD researcher in theoretical physics at Queen Mary, University of London. My research is about studying the effects of membranes in spacetime on quantum fields. In particular, I use generalised symmetries (topological membranes) to prove theorems about strongly interacting quantum systems in warped spacetimes.',
+    'I am a PhD researcher in theoretical physics at Queen Mary, University of London. My research is about studying the effects of membranes in spacetime on quantum fields. In particular, I use generalised symmetries (topological membranes) to prove theorems about strongly interacting quantum systems in warped spacetimes.',
     'Prior to starting my PhD, I read mathematics and physics in the MMathPhys course at the University of Oxford, specialising in quantum field theory and string theory',
   ],
 
@@ -25,6 +25,7 @@ export const site = {
 
   links: [
     { label: 'CV', text: 'CV (PDF)', href: '/cv.pdf' },
+    { label: 'LinkedIn', text: 'linkedin.com/in/okasha-uddin/', href: 'https://www.linkedin.com/in/okasha-uddin/' },
     { label: 'Github', text: 'github.com/okasha-kastriot', href: 'https://github.com/okasha-kastriot' },
     { label: 'Email', text: 'okasha.uddin@qmul.ac.uk', href: 'mailto:okasha.uddin@qmul.ac.uk' },
   ],
@@ -32,6 +33,7 @@ export const site = {
   paper: {
     title: '(Non-)Invertible Surfaces under Gauging and across Proliferation Transitions',
     byline: 'O.U, Matthew Buican, 2026',
+    url: 'https://arxiv.org/abs/2612.13937v1',
     // math ok
     abstract: [
       String.raw`We relate the transformations of surface operators in $(2+1)\text{d}$ QFT across 1-form gauging to the

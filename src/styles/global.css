@@ -1,13 +1,13 @@
 /* ---------- Colour tokens (change these to restyle the whole site) ---------- */
 :root {
-  --bg: #F4F6F9;
-  --surface: #FFFFFF;
-  --ink: #131B2A;
-  --muted: #566277;
-  --line: #D8DEE8;
-  --accent: #2D4FD6;
+  --bg: #dbd0ba;
+  --surface: #FBF8F2;
+  --ink: #1F1B16;
+  --muted: #6B6357;
+  --line: #DDD5C6;
+  --accent: #6d79a6;
   --accent-soft: #DCE3FA;
-  --glass: rgba(244, 246, 249, 0.88);
+  --glass: rgba(231, 224, 212, 0.452);
   --field-opacity: 0.45;
   --sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -16,7 +16,7 @@
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root:not([data-theme="light"]) {
     --bg: #0C111B;
     --surface: #131A28;
